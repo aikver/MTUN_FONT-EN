@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About MTUN Network</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code for About MTUN Page */
+        :root {
+            --primary-color: #0d47a1; /* Dark Blue */
+            --secondary-color: #1976d2; /* Medium Blue */
+            --accent-color: #ffb300; /* Amber/Yellow */
+            --text-dark: #333;
+            --text-light: #fff;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --border-color: #ddd;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            line-height: 1.6;
+            color: var(--text-dark);
+            background-color: var(--background-light);
+        }
+
+        /* ------------------- Header & Navigation (Reused) ------------------- */
+        .header {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 1em;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #bbdefb;
+        }
+
+        .login-btn {
+            background-color: var(--accent-color);
+            color: var(--text-dark);
+            padding: 8px 18px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* ------------------- Hero/Banner Section ------------------- */
+        .about-hero {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--text-light);
+            padding: 80px 5%;
+            text-align: center;
+        }
+
+        .about-hero h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .about-hero p {
+            font-size: 1.1em;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* ------------------- Main Content Sections ------------------- */
+        .content-section {
+            padding: 60px 5%;
+            background-color: var(--card-bg);
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+        
+        .content-section:nth-of-type(odd) {
+            background-color: var(--background-light);
+        }
+
+        .content-section h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--accent-color);
+            display: inline-block;
+            padding-bottom: 5px;
+            margin-bottom: 30px;
+        }
+        
+        .vision-mission-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .mission-card {
+            padding: 30px;
+            border-left: 5px solid var(--secondary-color);
+            background-color: var(--card-bg);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 5px;
+        }
+        
+        .mission-card h3 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        /* ------------------- University Partners Section ------------------- */
+        .partners-section {
+            text-align: center;
+        }
+        
+        .university-cards {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .uni-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            width: 250px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .uni-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .uni-logo-placeholder {
+            width: 80px;
+            height: 80px;
+            background-color: var(--background-light);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: var(--primary-color);
+        }
+        
+        .uni-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .uni-card a {
+            color: var(--secondary-color);
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+
+        /* ------------------- Footer ------------------- */
+        .footer {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px 5%;
+            font-size: 0.85em;
+            text-align: center;
+        }
+
+        /* ------------------- Responsive Design ------------------- */
+        @media (max-width: 768px) {
+            .vision-mission-grid {
+                grid-template-columns: 1fr;
+            }
+            .uni-card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo">MTUN</a>
+        <nav class="nav-links">
+            <a href="staff_directory.html">Staff Directory</a>
+            <a href="facilities.html">Facilities</a>
+            <a href="about_mtun.html">About MTUN</a>
+            <a href="login.html" class="login-btn">LOGIN</a>
+        </nav>
+    </header>
+
+    <section class="about-hero">
+        <h1>เกี่ยวกับเครือข่าย MTUN</h1>
+        <p>Malaysian Technical University Network (MTUN) คือเครือข่ายของมหาวิทยาลัยเทคนิคชั้นนำของมาเลเซีย ที่มุ่งเน้นความเป็นเลิศด้านวิศวกรรม เทคโนโลยี และการวิจัยประยุกต์</p>
+    </section>
+
+    <section class="content-section">
+        <h2>วิสัยทัศน์และพันธกิจ</h2>
+        
+        <div class="vision-mission-grid">
+            
+            <div class="mission-card">
+                <h3><i class="fas fa-eye"></i> วิสัยทัศน์ (Vision)</h3>
+                <p>เป็นเครือข่ายมหาวิทยาลัยเทคนิคชั้นนำระดับโลก ที่เป็นที่ยอมรับในการสร้างนวัตกรรมและบุคลากรที่มีคุณภาพ เพื่อขับเคลื่อนอุตสาหกรรมและสังคมที่ยั่งยืน</p>
+            </div>
+            
+            <div class="mission-card">
+                <h3><i class="fas fa-bullseye"></i> พันธกิจ (Mission)</h3>
+                <p>
+                    <ul>
+                        <li>เสริมสร้างความร่วมมือด้านการวิจัยและการถ่ายทอดเทคโนโลยีระหว่างมหาวิทยาลัยและภาคอุตสาหกรรม</li>
+                        <li>พัฒนาหลักสูตรและบุคลากรที่มีความเชี่ยวชาญเฉพาะทางและสอดคล้องกับความต้องการของตลาดงาน</li>
+                        <li>แบ่งปันทรัพยากร สิ่งอำนวยความสะดวก และห้องปฏิบัติการเพื่อเพิ่มประสิทธิภาพในการดำเนินงาน</li>
+                    </ul>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section partners-section">
+        <h2>มหาวิทยาลัยในเครือข่าย MTUN</h2>
+        <p>MTUN ประกอบด้วยสี่มหาวิทยาลัยเทคนิคชั้นนำที่แข็งแกร่งและเชี่ยวชาญในสาขาเฉพาะทางที่แตกต่างกัน</p>
+
+        <div class="university-cards">
+            
+            <div class="uni-card">
+                <div class="uni-logo-placeholder"><i class="fas fa-robot"></i></div>
+                <h4>UNIMAP</h4>
+                <p>Universiti Malaysia Perlis</p>
+                <a href="http://www.unimap.edu.my" target="_blank">เว็บไซต์หลัก</a>
+            </div>
+
+            <div class="uni-card">
+                <div class="uni-logo-placeholder"><i class="fas fa-wrench"></i></div>
+                <h4>UTHM</h4>
+                <p>Universiti Tun Hussein Onn Malaysia</p>
+                <a href="http://www.uthm.edu.my" target="_blank">เว็บไซต์หลัก</a>
+            </div>
+
+            <div class="uni-card">
+                <div class="uni-logo-placeholder"><i class="fas fa-cog"></i></div>
+                <h4>UTEM</h4>
+                <p>Universiti Teknikal Malaysia Melaka</p>
+                <a href="http://www.utem.edu.my" target="_blank">เว็บไซต์หลัก</a>
+            </div>
+
+            <div class="uni-card">
+                <div class="uni-logo-placeholder"><i class="fas fa-industry"></i></div>
+                <h4>UMPSA</h4>
+                <p>Universiti Malaysia Pahang Al-Sultan Abdullah</p>
+                <a href="http://www.umpsa.edu.my" target="_blank">เว็บไซต์หลัก</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        Copyright MTUN Network • All Rights Reserved
+    </footer>
+
+</body>
+</html>

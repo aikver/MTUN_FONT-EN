@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTUN Dean: ดูรายละเอียดโครงการ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code (Dean styles) */
+        :root {
+            --primary-color: #556b2f; /* Dark Olive Green for Dean/Faculty */
+            --secondary-color: #8fbc8f; /* Medium Sea Green */
+            --accent-color: #ffb300; /* Amber/Yellow */
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --text-dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* ------------------- Top Header ------------------- */
+        .top-header {
+            height: var(--header-height);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-title {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .user-info i {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        /* ------------------- Main Layout (Sidebar + Content) ------------------- */
+        .main-container {
+            display: flex;
+            height: calc(100vh - var(--header-height));
+        }
+
+        /* ------------------- Sidebar (Left Navigation) ------------------- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #384a20; /* Darker green */
+            color: #ecf0f1;
+            padding-top: 20px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 0.95em;
+            border-left: 5px solid transparent;
+        }
+        
+        .sidebar a.active {
+            background-color: var(--secondary-color);
+            border-left-color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .sidebar a:hover:not(.active) {
+            background-color: #4a5d30;
+            color: white;
+        }
+        
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px; 
+        }
+
+        /* ------------------- Content Area ------------------- */
+        .content-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .content-header h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .back-button {
+            background: none;
+            border: 1px solid #ccc;
+            color: #555;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        
+        .back-button:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* ------------------- Project Details/Form Styling ------------------- */
+        .project-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr; /* Details on left, Actions on right */
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .details-panel {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .action-panel {
+            background-color: #fff8e1; /* Light yellow background for attention */
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+            border-left: 5px solid var(--accent-color);
+        }
+        
+        .details-panel h3 {
+            color: var(--primary-color);
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .details-panel h3:first-of-type {
+            margin-top: 0;
+        }
+
+        .detail-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #555;
+            width: 180px; /* Fixed width for labels */
+            flex-shrink: 0;
+            padding-right: 15px;
+            line-height: 1.5;
+        }
+
+        .detail-value {
+            flex-grow: 1;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .detail-block {
+            padding-top: 5px;
+            padding-bottom: 15px;
+            font-style: italic;
+            color: #777;
+            white-space: pre-wrap; /* Allows line breaks in description */
+        }
+        
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: white;
+            background-color: #f39c12; /* Pending Dean Approval */
+        }
+
+        /* ------------------- Dean Action Panel ------------------- */
+        .action-panel h4 {
+            color: #d35400; /* Darker orange */
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .action-panel textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+        
+        .action-panel button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .approve-button {
+            background-color: #2ecc71; /* Green */
+            color: white;
+        }
+        
+        .approve-button:hover {
+            background-color: #27ae60;
+        }
+        
+        .reject-button {
+            background-color: #e74c3c; /* Red */
+            color: white;
+        }
+        
+        .reject-button:hover {
+            background-color: #c0392b;
+        }
+        
+        .download-button {
+            background-color: #3498db; /* Blue */
+            color: white;
+        }
+        
+        .download-button:hover {
+            background-color: #2980b9;
+        }
+        
+        /* ------------------- Responsive Design ------------------- */
+        @media (max-width: 900px) {
+            .project-container {
+                grid-template-columns: 1fr;
+            }
+            .detail-label {
+                width: 100%; /* Make label full width on small screens */
+                padding-right: 0;
+                margin-bottom: 3px;
+            }
+            .detail-row {
+                display: block;
+                margin-bottom: 15px;
+                border-bottom: 1px dashed #eee;
+                padding-bottom: 10px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px; 
+            }
+            .sidebar span {
+                display: none; 
+            }
+            /* ... (Other responsive styles) ... */
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-title">
+            <i class="fas fa-microscope"></i> MTUN Dean Console
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-tie"></i>
+            <span>Dr. Aisha, Dean of FKE</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <nav class="sidebar">
+            <a href="dean_dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+            
+            <hr style="border-color: #4a5d30; margin: 15px 20px;">
+            
+            <a href="dean_projects.html" class="active"><i class="fas fa-project-diagram"></i> <span>โครงการในสังกัด</span></a>
+            <a href="dean_approve_users.html"><i class="fas fa-user-check"></i> <span>อนุมัติผู้ใช้ใหม่</span></a>
+            <a href="dean_manage_personnel.html"><i class="fas fa-users"></i> <span>จัดการบุคลากร</span></a>
+            
+            <hr style="border-color: #4a5d30; margin: 15px 20px;">
+            
+            <a href="dean_unit_info.html"><i class="fas fa-building"></i> <span>ข้อมูลคณะ/ภาค</span></a>
+            <a href="dean_personal_settings.html"><i class="fas fa-cog"></i> <span>ตั้งค่าส่วนตัว</span></a>
+            
+            <a href="login.html" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+        </nav>
+
+        <main class="content-area">
+            
+            <div class="content-header">
+                <h2><i class="fas fa-search"></i> ตรวจสอบโครงการ: AI-Driven System (FKE-0015)</h2>
+                <a href="dean_projects.html" class="back-button">
+                    <i class="fas fa-arrow-left"></i> ย้อนกลับไปรายการ
+                </a>
+            </div>
+
+            <div class="project-container">
+                
+                <div class="details-panel">
+                    
+                    <h3><i class="fas fa-info-circle"></i> ข้อมูลพื้นฐาน</h3>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">สถานะปัจจุบัน:</span>
+                        <span class="detail-value"><span class="status-badge">รอ Dean อนุมัติ</span></span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">มหาวิทยาลัยหลัก:</span>
+                        <span class="detail-value">UNIMAP</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">คณะ/หน่วยงานที่รับผิดชอบ:</span>
+                        <span class="detail-value">Fakulti Kejuruteraan Elektrik (FKE)</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">ชื่อโครงการ:</span>
+                        <span class="detail-value">AI-Driven System for Electrical Fault Prediction</span>
+                    </div>
+                    
+                    <h3><i class="fas fa-file-alt"></i> บทสรุปโครงการ</h3>
+                    <div class="detail-block">
+                        โครงการวิจัยระยะ 2 ปี เพื่อพัฒนาและทดสอบระบบปัญญาประดิษฐ์สำหรับการคาดการณ์ความเสียหายทางไฟฟ้าในระบบส่งกำลัง โดยใช้ข้อมูล IoT และ Machine Learning เพื่อลด Downtime และเพิ่มประสิทธิภาพการบำรุงรักษาในภาคเหนือของมาเลเซีย
+                    </div>
+
+                    <h3><i class="fas fa-users"></i> บุคลากรและงบประมาณ</h3>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">ผู้รับผิดชอบหลัก:</span>
+                        <span class="detail-value">Dr. Hafiz bin Salleh (Dept. Power Engineering)</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">ผู้ร่วมวิจัย (External):</span>
+                        <span class="detail-value">Dr. Chong (UTHM), En. Muthu (Utility Company)</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">งบประมาณที่ขออนุมัติ:</span>
+                        <span class="detail-value">MYR 250,000.00</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <span class="detail-label">ระยะเวลาโครงการ:</span>
+                        <span class="detail-value">2025-01-01 ถึง 2026-12-31 (24 เดือน)</span>
+                    </div>
+                    
+                </div>
+                
+                <div class="action-panel">
+                    <h4><i class="fas fa-check-double"></i> การดำเนินการของ Dean (FKE)</h4>
+                    
+                    <p style="margin-bottom: 15px;">โครงการนี้ต้องการการอนุมัติจาก Dean ก่อนส่งต่อไปยัง Admin ส่วนกลาง</p>
+                    
+                    <a href="#" class="download-button" style="margin-bottom: 20px;">
+                        <i class="fas fa-download"></i> ดาวน์โหลดข้อเสนอโครงการ (PDF)
+                    </a>
+                    
+                    <label for="dean_comment" style="font-weight: bold; display: block; margin-top: 15px;">ข้อคิดเห็น/เหตุผลในการส่งคืน (ถ้ามี):</label>
+                    <textarea id="dean_comment" rows="3" placeholder="ระบุข้อคิดเห็นของคุณก่อนการอนุมัติ/ส่งคืน..."></textarea>
+                    
+                    <button class="approve-button" onclick="alert('โครงการ FKE-0015 ถูกอนุมัติโดย Dean แล้ว')">
+                        <i class="fas fa-check-circle"></i> อนุมัติโครงการ
+                    </button>
+                    
+                    <button class="reject-button" onclick="alert('โครงการ FKE-0015 ถูกส่งคืน/ปฏิเสธโดย Dean แล้ว')">
+                        <i class="fas fa-times-circle"></i> ส่งคืน/ปฏิเสธ
+                    </button>
+                    
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>

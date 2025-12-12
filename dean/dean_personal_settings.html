@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTUN Dean: ตั้งค่าส่วนตัว</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code (Dean styles) */
+        :root {
+            --primary-color: #556b2f; /* Dark Olive Green for Dean/Faculty */
+            --secondary-color: #8fbc8f; /* Medium Sea Green */
+            --accent-color: #ffb300; /* Amber/Yellow */
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --text-dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* ------------------- Top Header ------------------- */
+        .top-header {
+            height: var(--header-height);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-title {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .user-info i {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        /* ------------------- Main Layout (Sidebar + Content) ------------------- */
+        .main-container {
+            display: flex;
+            height: calc(100vh - var(--header-height));
+        }
+
+        /* ------------------- Sidebar (Left Navigation) ------------------- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #384a20; /* Darker green */
+            color: #ecf0f1;
+            padding-top: 20px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 0.95em;
+            border-left: 5px solid transparent;
+        }
+        
+        .sidebar a.active {
+            background-color: var(--secondary-color);
+            border-left-color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .sidebar a:hover:not(.active) {
+            background-color: #4a5d30;
+            color: white;
+        }
+        
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px; 
+        }
+
+        /* ------------------- Content Area ------------------- */
+        .content-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .content-header h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        /* ------------------- Settings Layout ------------------- */
+        .settings-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .settings-card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+        
+        .settings-card h3 {
+            color: var(--primary-color);
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="password"],
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            outline-color: var(--secondary-color);
+        }
+        
+        .form-group input:disabled {
+            background-color: #f7f7f7;
+            color: #777;
+        }
+        
+        .action-button {
+            background-color: #3498db; /* Blue */
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            display: block;
+            width: 100%;
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        .action-button:hover {
+            background-color: #2980b9;
+        }
+        
+        /* Toggle Switch for Notifications */
+        .toggle-switch {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px 0;
+            border-bottom: 1px dotted #eee;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 45px;
+            height: 25px;
+        }
+
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 25px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 3.5px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(18px);
+        }
+
+        /* Save Button */
+        .save-button-container {
+            margin-top: 30px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+            text-align: right;
+        }
+        
+        .save-button {
+            background-color: #2ecc71; 
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .save-button:hover {
+            background-color: #27ae60;
+        }
+        
+        /* ------------------- Responsive Design ------------------- */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px; 
+            }
+            .sidebar span {
+                display: none; 
+            }
+            .settings-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-title">
+            <i class="fas fa-microscope"></i> MTUN Dean Console
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-tie"></i>
+            <span>Dr. Aisha, Dean of FKE</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <nav class="sidebar">
+            <a href="dean_dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+            
+            <hr style="border-color: #4a5d30; margin: 15px 20px;">
+            
+            <a href="dean_projects.html"><i class="fas fa-project-diagram"></i> <span>โครงการในสังกัด</span></a>
+            <a href="dean_approve_users.html"><i class="fas fa-user-check"></i> <span>อนุมัติผู้ใช้ใหม่</span></a>
+            <a href="dean_manage_personnel.html"><i class="fas fa-users"></i> <span>จัดการบุคลากร</span></a>
+            
+            <hr style="border-color: #4a5d30; margin: 15px 20px;">
+            
+            <a href="dean_unit_info.html"><i class="fas fa-building"></i> <span>ข้อมูลคณะ/ภาค</span></a>
+            <a href="dean_personal_settings.html" class="active"><i class="fas fa-cog"></i> <span>ตั้งค่าส่วนตัว</span></a>
+            
+            <a href="login.html" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+        </nav>
+
+        <main class="content-area">
+            
+            <div class="content-header">
+                <h2><i class="fas fa-cog"></i> ตั้งค่าบัญชีส่วนตัว</h2>
+            </div>
+
+            <form onsubmit="event.preventDefault(); alert('การตั้งค่าส่วนตัวถูกบันทึกเรียบร้อยแล้ว');">
+                <div class="settings-container">
+                    
+                    <div class="settings-card">
+                        <h3><i class="fas fa-user-edit"></i> ข้อมูลติดต่อ</h3>
+                        
+                        <div class="form-group">
+                            <label for="display_name">ชื่อที่แสดงในระบบ</label>
+                            <input type="text" id="display_name" value="Dr. Aisha">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contact_phone">เบอร์โทรศัพท์ (ภายใน)</label>
+                            <input type="text" id="contact_phone" value="+604-979-8800 (Ext. 101)">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="personal_email">อีเมลส่วนตัว</label>
+                            <input type="email" id="personal_email" value="aisha.kassim@unimap.edu.my" disabled>
+                            <p style="font-size:0.85em; color: #888; margin-top: 5px;">*อีเมลหลักไม่สามารถแก้ไขได้</p>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-card">
+                        <h3><i class="fas fa-shield-alt"></i> ความปลอดภัยบัญชี</h3>
+                        
+                        <div class="form-group">
+                            <label for="username">ชื่อผู้ใช้งาน (Username)</label>
+                            <input type="text" id="username" value="aisha_kassim" disabled>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="current_password">เปลี่ยนรหัสผ่าน</label>
+                            <button type="button" class="action-button" onclick="alert('นำไปสู่หน้าเปลี่ยนรหัสผ่าน (จำลอง)')">
+                                <i class="fas fa-key"></i> เปลี่ยนรหัสผ่านตอนนี้
+                            </button>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="two_factor_auth" style="margin-top: 15px;">การยืนยันตัวตน 2 ชั้น (2FA)</label>
+                            <div class="toggle-switch">
+                                <span>เปิดใช้งาน 2FA</span>
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="session_management">จัดการอุปกรณ์ที่เข้าสู่ระบบ</label>
+                            <button type="button" class="action-button" style="background-color: #e67e22;" onclick="alert('ยกเลิกการเข้าสู่ระบบทั้งหมด (ยกเว้นปัจจุบัน) แล้ว')">
+                                <i class="fas fa-sign-out-alt"></i> ออกจากระบบทุกอุปกรณ์
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3><i class="fas fa-bell"></i> การแจ้งเตือนและการแสดงผล</h3>
+                        
+                        <label for="notification_settings" style="margin-bottom: 10px;">การแจ้งเตือนทางอีเมล:</label>
+                        
+                        <div class="toggle-switch">
+                            <span>การอนุมัติโครงการใหม่</span>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="toggle-switch">
+                            <span>โครงการถูกส่งคืนเพื่อแก้ไข</span>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="toggle-switch">
+                            <span>การอนุมัติผู้ใช้ใหม่</span>
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="form-group" style="margin-top: 20px; border-top: 1px dashed #eee; padding-top: 15px;">
+                            <label for="ui_language">ภาษาของระบบ (UI Language)</label>
+                            <select id="ui_language">
+                                <option value="th">ไทย (Thai)</option>
+                                <option value="en" selected>English (Malaysia)</option>
+                                <option value="my">Bahasa Melayu</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="save-button-container">
+                    <button type="submit" class="save-button">
+                        <i class="fas fa-save"></i> บันทึกการตั้งค่าทั้งหมด
+                    </button>
+                </div>
+            </form>
+
+        </main>
+    </div>
+
+</body>
+</html>

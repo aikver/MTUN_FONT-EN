@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTUN Admin: เพิ่มผู้ใช้ใหม่</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code (Reusing Admin styles) */
+        :root {
+            --primary-color: #0d47a1; /* Dark Blue */
+            --secondary-color: #1976d2; /* Medium Blue */
+            --accent-color: #ffb300; /* Amber/Yellow */
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --text-dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* ------------------- Top Header ------------------- */
+        .top-header {
+            height: var(--header-height);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-title {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .user-info i {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        /* ------------------- Main Layout (Sidebar + Content) ------------------- */
+        .main-container {
+            display: flex;
+            height: calc(100vh - var(--header-height));
+        }
+
+        /* ------------------- Sidebar (Left Navigation) ------------------- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #2c3e50; /* Darker sidebar */
+            color: #ecf0f1;
+            padding-top: 20px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 0.95em;
+            border-left: 5px solid transparent;
+        }
+        
+        .sidebar a.active {
+            background-color: var(--secondary-color);
+            border-left-color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .sidebar a:hover:not(.active) {
+            background-color: #34495e;
+            color: white;
+        }
+        
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px; 
+        }
+
+        /* ------------------- Content Area ------------------- */
+        .content-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .content-header h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .back-button {
+            background: none;
+            border: 1px solid #ccc;
+            color: #555;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        
+        .back-button:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* ------------------- Form Styling ------------------- */
+        .form-container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            max-width: 800px; /* Limit form width for readability */
+            margin: 0 auto;
+        }
+        
+        .form-container h3 {
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+        }
+
+        .user-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group-full {
+            grid-column: 1 / 3;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        input[type="text"], 
+        input[type="email"], 
+        input[type="password"], 
+        select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            outline-color: var(--secondary-color);
+        }
+        
+        /* ------------------- Action Buttons ------------------- */
+        .form-actions {
+            grid-column: 1 / 3;
+            margin-top: 30px;
+            text-align: right;
+        }
+
+        .save-button {
+            background-color: #2ecc71; /* Green */
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-left: 10px;
+        }
+        
+        .save-button:hover {
+            background-color: #27ae60;
+        }
+
+        .cancel-button {
+            background-color: #95a5a6; /* Gray */
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .cancel-button:hover {
+            background-color: #7f8c8d;
+        }
+        
+        /* ------------------- Responsive Design ------------------- */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px; 
+            }
+            .sidebar span {
+                display: none; 
+            }
+            .sidebar i {
+                margin: 0;
+            }
+            .sidebar a {
+                text-align: center;
+                padding: 15px 0;
+            }
+            .user-form {
+                grid-template-columns: 1fr; /* Stack columns on small screens */
+            }
+            .form-group-full {
+                grid-column: 1 / 2;
+            }
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .content-header h2 {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-title">
+            <i class="fas fa-network-wired"></i> MTUN Admin Console
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-shield"></i>
+            <span>Admin, Central HQ</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <nav class="sidebar">
+            <a href="admin_dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+            
+            <a href="admin_users.html" class="active"><i class="fas fa-users-cog"></i> <span>จัดการผู้ใช้ (Users)</span></a>
+            <a href="admin_structure.html"><i class="fas fa-sitemap"></i> <span>โครงสร้าง ม. (Structure)</span></a>
+            <a href="#"><i class="fas fa-cogs"></i> <span>ตั้งค่าระบบ (Settings)</span></a>
+            
+            <hr style="border-color: #34495e; margin: 15px 20px;">
+            
+            <a href="admin_projects.html" class="active"><i class="fas fa-project-diagram"></i> <span>โครงการทั้งหมด</span></a>
+            <a href="#"><i class="fas fa-building"></i> <span>ข้อมูลบริษัทคู่ค้า</span></a>
+            <a href="#"><i class="fas fa-history"></i> <span>Audit Logs</span></a>
+            
+            <a href="login.html" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+        </nav>
+
+        <main class="content-area">
+            
+            <div class="content-header">
+                <h2><i class="fas fa-user-plus"></i> เพิ่มผู้ใช้ใหม่เข้าสู่ระบบ</h2>
+                <a href="admin_users.html" class="back-button">
+                    <i class="fas fa-arrow-left"></i> ย้อนกลับ
+                </a>
+            </div>
+
+            <div class="form-container">
+                <h3>ข้อมูลพื้นฐานและสิทธิ์การใช้งาน</h3>
+                
+                <form class="user-form">
+                    <div class="form-group">
+                        <label for="full_name">ชื่อ-นามสกุล:</label>
+                        <input type="text" id="full_name" name="full_name" placeholder="Prof./Mr./Ms. Name Surname" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">อีเมล (ใช้สำหรับล็อกอิน):</label>
+                        <input type="email" id="email" name="email" placeholder="user@university.edu.my" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="university">สังกัดมหาวิทยาลัย:</label>
+                        <select id="university" name="university" required>
+                            <option value="">-- เลือกมหาวิทยาลัย --</option>
+                            <option value="UNIMAP">UNIMAP</option>
+                            <option value="UTHM">UTHM</option>
+                            <option value="UTEM">UTEM</option>
+                            <option value="UMPSA">UMPSA</option>
+                            <option value="MTUN_HQ">MTUN HQ (สำหรับ Admin)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="role">บทบาทในระบบ:</label>
+                        <select id="role" name="role" required>
+                            <option value="">-- กำหนดบทบาท --</option>
+                            <option value="Staff">Staff (พนักงาน/นักวิจัยทั่วไป)</option>
+                            <option value="Dean">Dean (คณบดี/หัวหน้าหน่วยงาน)</option>
+                            <option value="Admin">Admin (ผู้ดูแลระบบกลาง)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group form-group-full">
+                        <label for="department">คณะ/ภาควิชา/หน่วยงาน:</label>
+                        <input type="text" id="department" name="department" placeholder="เช่น Faculty of Engineering, Research Center X">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">รหัสผ่านเริ่มต้น:</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="confirm_password">ยืนยันรหัสผ่าน:</label>
+                        <input type="password" id="confirm_password" name="confirm_password" required>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="cancel-button" onclick="window.location.href='admin_users.html'">
+                            ยกเลิก
+                        </button>
+                        <button type="submit" class="save-button">
+                            <i class="fas fa-save"></i> บันทึกผู้ใช้ใหม่
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>

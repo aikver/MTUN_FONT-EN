@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTUN Staff: โครงการของฉัน</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code (Staff styles) */
+        :root {
+            --primary-color: #004d40; /* Dark Teal/Green */
+            --secondary-color: #80cbc4; /* Light Teal */
+            --accent-color: #ff8a65; /* Salmon/Orange - for Alerts/Actions */
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --text-dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* ------------------- Global Layout ------------------- */
+        .top-header {
+            height: var(--header-height);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .main-container {
+            display: flex;
+            height: calc(100vh - var(--header-height));
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #00332f; 
+            color: #ecf0f1;
+            padding-top: 20px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 0.95em;
+            border-left: 5px solid transparent;
+        }
+
+        .sidebar a.active {
+            background-color: var(--secondary-color);
+            border-left-color: var(--accent-color);
+            color: var(--text-dark);
+            font-weight: bold;
+        }
+        
+        .sidebar a:hover:not(.active) {
+            background-color: #005f56;
+            color: white;
+        }
+        
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px; 
+        }
+
+        .content-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .content-header h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        /* ------------------- Project Management Table ------------------- */
+        .project-management-container {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Filters and Quick Actions */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .search-box input[type="text"], 
+        .filter-dropdown select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        
+        .btn-new-project {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-new-project:hover {
+            background-color: #e67e22;
+        }
+
+        /* Table Styling */
+        .projects-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95em;
+        }
+        
+        .projects-table th, 
+        .projects-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: left;
+        }
+
+        .projects-table th {
+            background-color: #eaf1f8;
+            color: var(--primary-color);
+        }
+        
+        .projects-table tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: white;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        .status-pending { background-color: #f39c12; } /* Orange */
+        .status-active { background-color: #27ae60; } /* Green */
+        .status-rejected { background-color: #e74c3c; } /* Red */
+        .status-revised { background-color: #3498db; } /* Blue (Need Revision) */
+        .status-complete { background-color: #95a5a6; } /* Gray */
+
+        /* Actions Dropdown (for complexity simulation) */
+        .action-cell select {
+            padding: 5px 8px;
+            border: 1px solid var(--primary-color);
+            border-radius: 4px;
+            cursor: pointer;
+            outline: none;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .projects-table, .projects-table tbody, .projects-table tr, .projects-table td {
+                display: block;
+            }
+
+            .projects-table thead {
+                display: none; /* Hide table headers (but not the status) */
+            }
+
+            .projects-table tr {
+                margin-bottom: 10px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+            }
+
+            .projects-table td {
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+            }
+
+            .projects-table td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 10px;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                text-align: left;
+                font-weight: bold;
+                color: var(--primary-color);
+            }
+            
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn-new-project {
+                margin-top: 10px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px; 
+            }
+            .sidebar span {
+                display: none; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-title">
+            <i class="fas fa-flask"></i> MTUN Staff Console
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span>Dr. Laila binti Omar (FKE)</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <nav class="sidebar">
+            <a href="staff_dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+            
+            <hr style="border-color: #005f56; margin: 15px 20px;">
+            
+            <a href="staff_create_project.html"><i class="fas fa-plus-circle"></i> <span>สร้างโครงการใหม่</span></a>
+            <a href="staff_my_projects.html" class="active"><i class="fas fa-folder-open"></i> <span>โครงการของฉัน</span></a>
+            <a href="staff_reports.html"><i class="fas fa-chart-line"></i> <span>รายงานความคืบหน้า</span></a>
+            <a href="staff_schedule_meeting.html"><i class="fas fa-calendar-alt"></i> <span>กำหนดการประชุม</span></a> 
+            <hr style="border-color: #005f56; margin: 15px 20px;">
+            
+            <a href="#"><i class="fas fa-user-cog"></i> <span>ข้อมูลส่วนตัว/ตั้งค่า</span></a>
+            
+            <a href="login.html" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+        </nav>
+
+        <main class="content-area">
+            
+            <div class="content-header">
+                <h2><i class="fas fa-folder-open"></i> โครงการวิจัยของฉัน (4 รายการ)</h2>
+            </div>
+            
+            <div class="project-management-container">
+                
+                <div class="toolbar">
+                    <div class="search-box">
+                        <input type="text" placeholder="ค้นหาชื่อโครงการ/รหัส...">
+                    </div>
+                    <div class="filter-dropdown">
+                        <select>
+                            <option value="all">สถานะทั้งหมด</option>
+                            <option value="pending">รออนุมัติ (1)</option>
+                            <option value="active">กำลังดำเนินงาน (2)</option>
+                            <option value="revised">ต้องแก้ไข (1)</option>
+                            <option value="rejected">ถูกปฏิเสธ (0)</option>
+                            <option value="complete">เสร็จสิ้น (1)</option>
+                        </select>
+                    </div>
+                    <a href="staff_create_project.html" class="btn-new-project">
+                        <i class="fas fa-plus-circle"></i> สร้างโครงการใหม่
+                    </a>
+                </div>
+                
+                <table class="projects-table">
+                    <thead>
+                        <tr>
+                            <th>รหัสโครงการ</th>
+                            <th>ชื่อโครงการ</th>
+                            <th>แหล่งทุน</th>
+                            <th>งบประมาณ (MYR)</th>
+                            <th>สถานะ</th>
+                            <th>การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-label="รหัสโครงการ">FKE-0015</td>
+                            <td data-label="ชื่อโครงการ">AI-Driven Fault Prediction for Power Grid</td>
+                            <td data-label="แหล่งทุน">MTUN Internal (URGE)</td>
+                            <td data-label="งบประมาณ">45,000</td>
+                            <td data-label="สถานะ"><span class="status-pending">รอ Dean อนุมัติ</span></td>
+                            <td data-label="การดำเนินการ" class="action-cell">
+                                <select onchange="handleAction(this.value, 'FKE-0015')">
+                                    <option value="">-- เลือก --</option>
+                                    <option value="view">ดูรายละเอียด</option>
+                                    <option value="cancel">ยกเลิกโครงการ</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="รหัสโครงการ">FKE-0014</td>
+                            <td data-label="ชื่อโครงการ">Development of Advanced Biometric Sensors</td>
+                            <td data-label="แหล่งทุน">External (Industry)</td>
+                            <td data-label="งบประมาณ">120,000</td>
+                            <td data-label="สถานะ"><span class="status-active">กำลังดำเนินงาน</span></td>
+                            <td data-label="การดำเนินการ" class="action-cell">
+                                <select onchange="handleAction(this.value, 'FKE-0014')">
+                                    <option value="">-- เลือก --</option>
+                                    <option value="view">ดูรายละเอียด</option>
+                                    <option value="report">ส่งรายงาน</option>
+                                    <option value="amend">ขอแก้ไขโครงการ</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="รหัสโครงการ">FKE-0013</td>
+                            <td data-label="ชื่อโครงการ">Sustainable Power Grid Management utilizing IoT</td>
+                            <td data-label="แหล่งทุน">MTUN Internal (FRGS)</td>
+                            <td data-label="งบประมาณ">98,500</td>
+                            <td data-label="สถานะ"><span class="status-revised">ต้องแก้ไข (Dean)</span></td>
+                            <td data-label="การดำเนินการ" class="action-cell">
+                                <select onchange="handleAction(this.value, 'FKE-0013')">
+                                    <option value="">-- เลือก --</option>
+                                    <option value="view">ดูข้อเสนอแนะ</option>
+                                    <option value="edit">แก้ไขโครงการ</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="รหัสโครงการ">FKE-0008</td>
+                            <td data-label="ชื่อโครงการ">Optimizing Energy Harvesting from Solar PVs</td>
+                            <td data-label="แหล่งทุน">External (MOHES)</td>
+                            <td data-label="งบประมาณ">250,000</td>
+                            <td data-label="สถานะ"><span class="status-complete">เสร็จสิ้น</span></td>
+                            <td data-label="การดำเนินการ" class="action-cell">
+                                <select onchange="handleAction(this.value, 'FKE-0008')">
+                                    <option value="">-- เลือก --</option>
+                                    <option value="view">ดูรายงานสรุป</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <p style="text-align: center; margin-top: 20px; font-size: 0.9em; color: #777;">แสดงโครงการ 1-4 จากทั้งหมด 4 รายการ</p>
+
+            </div>
+
+        </main>
+    </div>
+
+<script>
+    function handleAction(action, projectID) {
+        if (action) {
+            alert(`ดำเนินการ: ${action.toUpperCase()} สำหรับโครงการ ${projectID}`);
+            // In a real application, this would redirect to a specific edit/view page
+            // Example: 
+            // if (action === 'view') {
+            //     window.location.href = `staff_view_project.html?id=${projectID}`;
+            // }
+            
+            // Reset dropdown after alert
+            event.target.value = '';
+        }
+    }
+    
+    // Simple script to toggle active class in sidebar (for navigation consistency)
+    document.addEventListener('DOMContentLoaded', () => {
+        const path = window.location.pathname.split('/').pop();
+        document.querySelectorAll('.sidebar a').forEach(link => {
+            if (link.getAttribute('href') === path) {
+                link.classList.add('active');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

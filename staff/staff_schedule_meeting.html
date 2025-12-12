@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTUN Staff: กำหนดการประชุม</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code (Staff styles - Reused from previous files) */
+        :root {
+            --primary-color: #004d40; /* Dark Teal/Green */
+            --secondary-color: #80cbc4; /* Light Teal */
+            --accent-color: #ff8a65; /* Salmon/Orange - for Actions */
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --text-dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* ------------------- Global Layout ------------------- */
+        .top-header {
+            height: var(--header-height);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .main-container {
+            display: flex;
+            height: calc(100vh - var(--header-height));
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #00332f; 
+            color: #ecf0f1;
+            padding-top: 20px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 0.95em;
+            border-left: 5px solid transparent;
+        }
+
+        .sidebar a.active {
+            background-color: var(--secondary-color);
+            border-left-color: var(--accent-color);
+            color: var(--text-dark);
+            font-weight: bold;
+        }
+        
+        .sidebar a:hover:not(.active) {
+            background-color: #005f56;
+            color: white;
+        }
+        
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px; 
+        }
+
+        .content-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-header h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        /* ------------------- Scheduling Form Styling ------------------- */
+        .schedule-form-container {
+            max-width: 700px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .schedule-form-container h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px dotted #ccc;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea,
+        .form-group select,
+        .form-group input[type="date"],
+        .form-group input[type="time"],
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            outline-color: var(--secondary-color);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .form-row > .form-group {
+            flex: 1;
+        }
+
+        .attendee-list {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            background-color: #f9f9f9;
+        }
+        
+        .attendee-list label {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        
+        .attendee-list input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        
+        .btn-schedule {
+            background-color: #27ae60; /* Green for booking */
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            float: right;
+        }
+        
+        .btn-schedule:hover {
+            background-color: #2ecc71;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px; 
+            }
+            .sidebar span {
+                display: none; 
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            .btn-schedule {
+                float: none;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-title">
+            <i class="fas fa-flask"></i> MTUN Staff Console
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span>Dr. Laila binti Omar (FKE)</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <nav class="sidebar">
+            <a href="staff_dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+            
+            <hr style="border-color: #005f56; margin: 15px 20px;">
+            
+            <a href="staff_create_project.html"><i class="fas fa-plus-circle"></i> <span>สร้างโครงการใหม่</span></a>
+            <a href="staff_my_projects.html"><i class="fas fa-folder-open"></i> <span>โครงการของฉัน</span></a>
+            <a href="staff_reports.html"><i class="fas fa-chart-line"></i> <span>รายงานความคืบหน้า</span></a>
+            <a href="staff_schedule_meeting.html" class="active"><i class="fas fa-calendar-alt"></i> <span>กำหนดการประชุม</span></a>
+            
+            <hr style="border-color: #005f56; margin: 15px 20px;">
+            
+            <a href="#"><i class="fas fa-user-cog"></i> <span>ข้อมูลส่วนตัว/ตั้งค่า</span></a>
+            
+            <a href="login.html" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+        </nav>
+
+        <main class="content-area">
+            
+            <div class="content-header">
+                <h2><i class="fas fa-calendar-alt"></i> จัดตารางการประชุมโครงการ</h2>
+            </div>
+            
+            <div class="schedule-form-container">
+                
+                <form id="scheduleForm" onsubmit="event.preventDefault(); scheduleMeeting();">
+                    
+                    <h3>สร้างนัดหมายใหม่</h3>
+                    
+                    <div class="form-group">
+                        <label for="meeting_project_id">โครงการที่เกี่ยวข้อง</label>
+                        <select id="meeting_project_id" required onchange="updateAttendees()">
+                            <option value="">-- เลือกโครงการ --</option>
+                            <option value="FKE-0014: Biometric Sensors">FKE-0014: Development of Advanced Biometric Sensors</option>
+                            <option value="FKE-0015: AI Prediction">FKE-0015: AI-Driven Fault Prediction for Power Grid</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="meeting_title">หัวข้อการประชุม</label>
+                        <input type="text" id="meeting_title" required placeholder="เช่น Weekly Progress Check-in / Final Report Discussion">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="meeting_date">วันที่</label>
+                            <input type="date" id="meeting_date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="meeting_time">เวลาเริ่ม (MYT)</label>
+                            <input type="time" id="meeting_time" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="meeting_duration">ระยะเวลา (นาที)</label>
+                            <input type="number" id="meeting_duration" min="30" step="30" value="60" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="meeting_location">สถานที่/ช่องทาง</label>
+                        <select id="meeting_location" required>
+                            <option value="FKE Meeting Room B">FKE Meeting Room B</option>
+                            <option value="Online (Google Meet)">Online (Google Meet)</option>
+                            <option value="Zoom Link">Zoom Link (ระบุในรายละเอียด)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>ผู้เข้าร่วม (ทีมวิจัย)</label>
+                        <div class="attendee-list" id="attendeeList">
+                            <p style="color: #888;">*กรุณาเลือกโครงการเพื่อโหลดผู้ร่วมวิจัย</p>
+                        </div>
+                    </div>
+
+                    <div style="overflow: auto; margin-top: 20px;">
+                        <button type="submit" class="btn-schedule">
+                            <i class="fas fa-calendar-check"></i> สร้างกำหนดการ (ส่ง Email/Calendar)
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </main>
+    </div>
+
+<script>
+    // Mock Data for Attendees based on Project ID
+    const projectAttendees = {
+        "FKE-0014: Biometric Sensors": [
+            { name: "Dr. Laila binti Omar (PI)", email: "laila@mtun.edu.my", required: true },
+            { name: "Dr. Aisha binti Kassim (Co-PI)", email: "aisha@mtun.edu.my", required: true },
+            { name: "Mr. Ahmad Kamal (Student Researcher)", email: "ahmad@mtun.edu.my", required: false }
+        ],
+        "FKE-0015: AI Prediction": [
+            { name: "Dr. Laila binti Omar (PI)", email: "laila@mtun.edu.my", required: true },
+            { name: "Prof. Dr. Tan Cheng (External)", email: "tan@ext.edu.my", required: true }
+        ]
+    };
+
+    function updateAttendees() {
+        const projectId = document.getElementById('meeting_project_id').value;
+        const attendeeListDiv = document.getElementById('attendeeList');
+        attendeeListDiv.innerHTML = '';
+
+        if (!projectId) {
+            attendeeListDiv.innerHTML = '<p style="color: #888;">*กรุณาเลือกโครงการเพื่อโหลดผู้ร่วมวิจัย</p>';
+            return;
+        }
+
+        const attendees = projectAttendees[projectId] || [];
+        
+        attendees.forEach(person => {
+            const isChecked = person.required ? 'checked disabled' : 'checked';
+            const requiredText = person.required ? ' (Required)' : '';
+            
+            attendeeListDiv.innerHTML += `
+                <label>
+                    <input type="checkbox" name="attendee" value="${person.email}" ${isChecked}>
+                    ${person.name} <span style="font-size: 0.9em; color: ${person.required ? '#e74c3c' : '#004d40'};">${requiredText}</span>
+                </label>
+            `;
+        });
+    }
+
+    function scheduleMeeting() {
+        const projectId = document.getElementById('meeting_project_id').value;
+        const title = document.getElementById('meeting_title').value;
+        const date = document.getElementById('meeting_date').value;
+        const time = document.getElementById('meeting_time').value;
+        const durationMin = document.getElementById('meeting_duration').value;
+        const location = document.getElementById('meeting_location').value;
+        
+        const selectedAttendees = Array.from(document.querySelectorAll('input[name="attendee"]:checked'))
+                                    .map(el => el.value);
+
+        if (!date || !time || selectedAttendees.length === 0) {
+            alert('กรุณากรอกข้อมูล วันที่ เวลา และเลือกผู้เข้าร่วมอย่างน้อย 1 คน');
+            return;
+        }
+        
+        // --- Simulation of generic_calendar:create API call ---
+        // Date/Time Resolution (Simulated using current environment time for context)
+        const startDatetimeAPI = date.replace(/-/g, '') + 'T' + time.replace(/:/g, ''); 
+        // Duration conversion: "60" minutes -> "1h"
+        const durationAPI = `${Math.floor(durationMin / 60)}h${durationMin % 60}m`; 
+
+        alert(`
+            กำหนดการประชุมถูกส่งเรียบร้อยแล้ว! (จำลองการเรียก API)
+            
+            โครงการ: ${projectId}
+            หัวข้อ: ${title}
+            เริ่ม: ${date} ${time} (MYT)
+            ระยะเวลา: ${durationMin} นาที
+            สถานที่: ${location}
+            ผู้เข้าร่วม: ${selectedAttendees.join(', ')}
+            
+            *การเรียก API (จำลอง): generic_calendar:create(
+                title='${title}',
+                start_datetime='${startDatetimeAPI}',
+                duration='${durationAPI}',
+                location='${location}',
+                attendees=[${selectedAttendees.join(', ')}],
+                override_time_zone='Asia/Kuala_Lumpur'
+            )
+        `);
+        
+        // Clear and redirect (or stay on page)
+        document.getElementById('scheduleForm').reset();
+        document.getElementById('attendeeList').innerHTML = '<p style="color: #888;">*กรุณาเลือกโครงการเพื่อโหลดผู้ร่วมวิจัย</p>';
+    }
+
+    // Initialize attendees list on load (and ensure active link is set)
+    document.addEventListener('DOMContentLoaded', () => {
+        updateAttendees();
+        document.querySelectorAll('.sidebar a').forEach(link => {
+            if (link.href === window.location.href) {
+                link.classList.add('active');
+            }
+        });
+        
+        // Set default date to tomorrow for convenience
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const dateString = tomorrow.toISOString().split('T')[0];
+        document.getElementById('meeting_date').value = dateString;
+    });
+</script>
+
+</body>
+</html>

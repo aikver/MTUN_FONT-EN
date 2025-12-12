@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTUN Dean: แก้ไขข้อมูลคณะ/ภาค</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code (Dean styles) */
+        :root {
+            --primary-color: #556b2f; /* Dark Olive Green for Dean/Faculty */
+            --secondary-color: #8fbc8f; /* Medium Sea Green */
+            --accent-color: #ffb300; /* Amber/Yellow */
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --text-dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* ------------------- Top Header ------------------- */
+        .top-header {
+            height: var(--header-height);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-title {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .user-info i {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        /* ------------------- Main Layout (Sidebar + Content) ------------------- */
+        .main-container {
+            display: flex;
+            height: calc(100vh - var(--header-height));
+        }
+
+        /* ------------------- Sidebar (Left Navigation) ------------------- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #384a20; /* Darker green */
+            color: #ecf0f1;
+            padding-top: 20px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 0.95em;
+            border-left: 5px solid transparent;
+        }
+        
+        .sidebar a.active {
+            background-color: var(--secondary-color);
+            border-left-color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .sidebar a:hover:not(.active) {
+            background-color: #4a5d30;
+            color: white;
+        }
+        
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px; 
+        }
+
+        /* ------------------- Content Area ------------------- */
+        .content-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .content-header h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .back-button {
+            background: none;
+            border: 1px solid #ccc;
+            color: #555;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        
+        .back-button:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* ------------------- Form Styling ------------------- */
+        .edit-form-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .edit-form-container h3 {
+            color: var(--primary-color);
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            outline-color: var(--secondary-color);
+        }
+        
+        .form-group input:disabled {
+            background-color: #f7f7f7;
+            color: #777;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .info-box {
+            padding: 10px;
+            background-color: #fff8e1;
+            border: 1px solid #ffc107;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #856404;
+            margin-top: 10px;
+        }
+
+        /* Action Buttons */
+        .button-group {
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+            text-align: right;
+        }
+        
+        .save-button {
+            background-color: #2ecc71; /* Green */
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .save-button:hover {
+            background-color: #27ae60;
+        }
+        
+        /* ------------------- Responsive Design ------------------- */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px; 
+            }
+            .sidebar span {
+                display: none; 
+            }
+            .edit-form-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-title">
+            <i class="fas fa-microscope"></i> MTUN Dean Console
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-tie"></i>
+            <span>Dr. Aisha, Dean of FKE</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <nav class="sidebar">
+            <a href="dean_dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+            
+            <hr style="border-color: #4a5d30; margin: 15px 20px;">
+            
+            <a href="dean_projects.html"><i class="fas fa-project-diagram"></i> <span>โครงการในสังกัด</span></a>
+            <a href="dean_approve_users.html"><i class="fas fa-user-check"></i> <span>อนุมัติผู้ใช้ใหม่</span></a>
+            <a href="dean_manage_personnel.html"><i class="fas fa-users"></i> <span>จัดการบุคลากร</span></a>
+            
+            <hr style="border-color: #4a5d30; margin: 15px 20px;">
+            
+            <a href="dean_unit_info.html" class="active"><i class="fas fa-building"></i> <span>ข้อมูลคณะ/ภาค</span></a>
+            <a href="dean_personal_settings.html"><i class="fas fa-cog"></i> <span>ตั้งค่าส่วนตัว</span></a>
+            
+            <a href="login.html" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+        </nav>
+
+        <main class="content-area">
+            
+            <div class="content-header">
+                <h2><i class="fas fa-edit"></i> แก้ไขข้อมูลคณะ: FKE, UNIMAP</h2>
+                <a href="dean_unit_info.html" class="back-button">
+                    <i class="fas fa-arrow-left"></i> ย้อนกลับ
+                </a>
+            </div>
+
+            <div class="edit-form-container">
+                <form onsubmit="event.preventDefault(); alert('ข้อมูลคณะ FKE ถูกบันทึกเรียบร้อยแล้ว');">
+                    
+                    <h3><i class="fas fa-tag"></i> ข้อมูลระบุตัวตน</h3>
+                    
+                    <div class="form-group">
+                        <label for="full_name_en">ชื่อเต็มคณะ (ภาษาอังกฤษ)</label>
+                        <input type="text" id="full_name_en" value="Fakulti Kejuruteraan Elektrik" disabled>
+                        <div class="info-box"><i class="fas fa-exclamation-triangle"></i> ข้อมูลนี้ต้องได้รับการแก้ไขโดย Admin ส่วนกลางเท่านั้น</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="short_name">ชื่อย่อคณะ</label>
+                        <input type="text" id="short_name" value="FKE">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="unit_code">รหัสหน่วยงาน (MTUN Code)</label>
+                        <input type="text" id="unit_code" value="UNIMAP-FKE" disabled>
+                    </div>
+
+                    <h3><i class="fas fa-align-left"></i> คำอธิบายและที่อยู่</h3>
+
+                    <div class="form-group">
+                        <label for="description">คำอธิบาย/วิสัยทัศน์คณะ (สำหรับแสดงในระบบ)</label>
+                        <textarea id="description">คณะวิศวกรรมไฟฟ้ามุ่งมั่นในการวิจัยและพัฒนาเทคโนโลยีที่เกี่ยวข้องกับระบบไฟฟ้ากำลัง, อิเล็กทรอนิกส์, และระบบควบคุม โดยเฉพาะในบริบทของ Smart Grid และ AI-Integration</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contact_email">อีเมลติดต่อหลักของคณะ</label>
+                        <input type="email" id="contact_email" value="dean.fke@unimap.edu.my">
+                    </div>
+                    
+                    <h3><i class="fas fa-user-tie"></i> หัวหน้าหน่วยงาน</h3>
+                    
+                    <div class="form-group">
+                        <label for="dean_name">ชื่อ Dean/Faculty Head</label>
+                        <input type="text" id="dean_name" value="Dr. Aisha binti Kassim" disabled>
+                        <div class="info-box"><i class="fas fa-info-circle"></i> การเปลี่ยนแปลงหัวหน้าหน่วยงานต้องผ่านการอนุมัติการตั้งค่าบุคลากรหลัก</div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="save-button">
+                            <i class="fas fa-save"></i> บันทึกข้อมูลคณะ
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>

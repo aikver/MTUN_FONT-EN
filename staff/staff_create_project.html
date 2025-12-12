@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTUN Staff: สร้างโครงการใหม่</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code (Staff styles) */
+        :root {
+            --primary-color: #004d40; /* Dark Teal/Green */
+            --secondary-color: #80cbc4; /* Light Teal */
+            --accent-color: #ff8a65; /* Salmon/Orange - for Actions */
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --text-dark: #333;
+            --step-active: #2ecc71; /* Green for active step */
+            --step-done: #004d40; /* Dark Teal for completed step */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* ------------------- Global Layout (Same as Dashboard) ------------------- */
+        .top-header {
+            height: var(--header-height);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .main-container {
+            display: flex;
+            height: calc(100vh - var(--header-height));
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #00332f; 
+            color: #ecf0f1;
+            padding-top: 20px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 0.95em;
+            border-left: 5px solid transparent;
+        }
+
+        .sidebar a.active {
+            background-color: var(--secondary-color);
+            border-left-color: var(--accent-color);
+            color: var(--text-dark);
+            font-weight: bold;
+        }
+
+        .sidebar a:hover:not(.active) {
+            background-color: #005f56;
+            color: white;
+        }
+        
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px; 
+        }
+
+        .content-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-header h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        /* ------------------- Multi-Step Form Styling ------------------- */
+        .project-form-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Progress Stepper */
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            color: #ccc;
+            font-size: 0.9em;
+        }
+
+        .step .circle {
+            width: 30px;
+            height: 30px;
+            background-color: #ddd;
+            color: white;
+            border-radius: 50%;
+            line-height: 30px;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            border: 2px solid #ddd;
+        }
+
+        .step.active .circle {
+            background-color: var(--step-active);
+            border-color: var(--step-active);
+            color: white;
+        }
+
+        .step.done .circle {
+            background-color: var(--step-done);
+            border-color: var(--step-done);
+        }
+        
+        .step.done {
+            color: var(--text-dark);
+        }
+
+        .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background-color: #ddd;
+            z-index: -1;
+        }
+
+        /* Form Content */
+        .form-page {
+            display: none; /* Hidden by default, shown by JS */
+        }
+        
+        .form-page.active {
+            display: block;
+        }
+
+        .form-page h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px dotted #ccc;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea,
+        .form-group select,
+        .form-group input[type="number"],
+        .form-group input[type="date"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            outline-color: var(--secondary-color);
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-group input[type="number"] {
+            width: 150px;
+        }
+
+        /* Buttons */
+        .form-actions {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .form-actions button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-prev {
+            background-color: #bdc3c7; /* Gray */
+            color: #333;
+        }
+
+        .btn-next, .btn-submit {
+            background-color: var(--accent-color); /* Salmon/Orange */
+            color: white;
+        }
+        
+        .btn-submit {
+            background-color: #27ae60; /* Final Green */
+        }
+
+        .btn-prev:hover { background-color: #95a5a6; }
+        .btn-next:hover { background-color: #e67e22; }
+        .btn-submit:hover { background-color: #2ecc71; }
+        
+        /* Table for Team Members */
+        .team-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95em;
+        }
+        
+        .team-table th, .team-table td {
+            padding: 10px;
+            border: 1px solid #eee;
+            text-align: left;
+        }
+        
+        .team-table th {
+            background-color: #f8f8f8;
+        }
+        
+        .btn-remove-team {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-title">
+            <i class="fas fa-flask"></i> MTUN Staff Console
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span>Dr. Laila binti Omar (FKE)</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <nav class="sidebar">
+            <a href="staff_dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+            
+            <hr style="border-color: #005f56; margin: 15px 20px;">
+            
+            <a href="staff_create_project.html" class="active"><i class="fas fa-plus-circle"></i> <span>สร้างโครงการใหม่</span></a>
+            <a href="staff_my_projects.html"><i class="fas fa-folder-open"></i> <span>โครงการของฉัน</span></a>
+            <a href="staff_reports.html"><i class="fas fa-chart-line"></i> <span>รายงานความคืบหน้า</span></a>
+            <a href="staff_schedule_meeting.html"><i class="fas fa-calendar-alt"></i> <span>กำหนดการประชุม</span></a> 
+            <hr style="border-color: #005f56; margin: 15px 20px;">
+            
+            <a href="#"><i class="fas fa-user-cog"></i> <span>ข้อมูลส่วนตัว/ตั้งค่า</span></a>
+            
+            <a href="login.html" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+        </nav>
+
+        <main class="content-area">
+            
+            <div class="content-header">
+                <h2><i class="fas fa-sitemap"></i> สร้างโครงการวิจัยใหม่ (New Proposal)</h2>
+            </div>
+            
+            <div class="project-form-container">
+                
+                <div class="stepper">
+                    <div class="step done" id="step1">
+                        <div class="circle"><i class="fas fa-file-alt"></i></div>
+                        ข้อมูลทั่วไป
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="circle"><i class="fas fa-users"></i></div>
+                        ทีมวิจัย
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="circle"><i class="fas fa-money-bill-wave"></i></div>
+                        งบประมาณ
+                    </div>
+                    <div class="step" id="step4">
+                        <div class="circle"><i class="fas fa-check"></i></div>
+                        สรุปและส่ง
+                    </div>
+                </div>
+
+                <form id="projectForm" onsubmit="event.preventDefault(); submitForm();">
+                    
+                    <div class="form-page active" data-step="1">
+                        <h3>1. รายละเอียดโครงการเบื้องต้น</h3>
+                        
+                        <div class="form-group">
+                            <label for="project_title_en">ชื่อโครงการ (ภาษาอังกฤษ)</label>
+                            <input type="text" id="project_title_en" placeholder="เช่น AI-Driven Energy Management System for Smart Cities" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="project_title_th">ชื่อโครงการ (ภาษาไทย/มาเลย์)</label>
+                            <input type="text" id="project_title_th" placeholder="ระบบจัดการพลังงานด้วย AI สำหรับเมืองอัจฉริยะ">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fund_source">แหล่งทุนที่ขอ</label>
+                            <select id="fund_source" required>
+                                <option value="">--- เลือกแหล่งทุน ---</option>
+                                <option value="MTUN_Internal">ทุนภายใน MTUN (URGE/FRGS)</option>
+                                <option value="External_MOHES">ทุนภายนอก (MOHES)</option>
+                                <option value="Industry">ทุนจากภาคอุตสาหกรรม</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="project_duration">ระยะเวลาโครงการ (เดือน)</label>
+                            <input type="number" id="project_duration" min="1" max="60" value="12" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="abstract">บทคัดย่อ/วัตถุประสงค์ (Abstract)</label>
+                            <textarea id="abstract" required placeholder="อธิบายวัตถุประสงค์, วิธีการ และผลลัพธ์ที่คาดหวังโดยย่อ (ไม่เกิน 250 คำ)"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-page" data-step="2">
+                        <h3>2. องค์ประกอบทีมวิจัย</h3>
+                        
+                        <div class="form-group">
+                            <label>หัวหน้าโครงการ (Principal Investigator - PI)</label>
+                            <input type="text" value="Dr. Laila binti Omar (FKE)" disabled>
+                            <p style="font-size:0.85em; color: #888; margin-top: 5px;">*คุณคือ PI หลักในโครงการนี้</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="co_researcher_email">เพิ่มผู้ร่วมวิจัย (Co-Researcher)</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="email" id="co_researcher_email" placeholder="Email MTUN/Univ. ID" style="flex-grow: 1;">
+                                <button type="button" onclick="addTeamMember()" class="btn-next" style="width: 150px;">
+                                    <i class="fas fa-plus"></i> เพิ่มสมาชิก
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <h4>รายชื่อผู้ร่วมวิจัย</h4>
+                        <table class="team-table">
+                            <thead>
+                                <tr>
+                                    <th>ชื่อ - นามสกุล</th>
+                                    <th>สังกัด</th>
+                                    <th>บทบาท</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teamList">
+                                <tr>
+                                    <td>Dr. Aisha binti Kassim</td>
+                                    <td>Fakulti Kejuruteraan Elektrik (FKE)</td>
+                                    <td>Co-PI</td>
+                                    <td><button type="button" class="btn-remove-team"><i class="fas fa-times"></i></button></td>
+                                </tr>
+                                </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="form-page" data-step="3">
+                        <h3>3. รายละเอียดงบประมาณ</h3>
+                        
+                        <div class="form-group">
+                            <label for="total_budget">งบประมาณรวมที่ขอ (MYR)</label>
+                            <input type="number" id="total_budget" min="1000" step="100" value="50000" required>
+                            <p style="font-size:0.85em; color: #888; margin-top: 5px;">*งบประมาณสูงสุดที่ Dean อนุมัติได้เองคือ MYR 50,000</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="budget_detail">รายละเอียดการจัดสรรงบประมาณ (ประเภท)</label>
+                            <textarea id="budget_detail" required placeholder="เช่น: OSH - 20,000 (ค่าเดินทาง), OSK - 15,000 (วัสดุ/อุปกรณ์), OSA - 15,000 (จ้างผู้ช่วยวิจัย)"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="justification_file">เอกสารแนบ: ข้อเสนอโครงการฉบับเต็ม (.pdf)</label>
+                            <input type="file" id="justification_file" accept=".pdf" required>
+                            <p style="font-size:0.85em; color: #888; margin-top: 5px;">*ไฟล์นี้จะถูกใช้ในการประเมินและอนุมัติโดย Dean</p>
+                        </div>
+                    </div>
+
+                    <div class="form-page" data-step="4">
+                        <h3>4. ตรวจสอบและส่งโครงการ</h3>
+                        
+                        <p>กรุณาตรวจสอบข้อมูลทั้งหมดให้ถูกต้องก่อนดำเนินการส่งโครงการ</p>
+                        
+                        <div style="padding: 15px; background-color: #f0f8ff; border: 1px solid #cceeff; border-radius: 5px; margin-top: 20px;">
+                            <h4>สรุปข้อมูลโครงการ:</h4>
+                            <ul>
+                                <li>**ชื่อโครงการ:** <span id="reviewTitle">...</span></li>
+                                <li>**แหล่งทุน:** <span id="reviewFund">...</span></li>
+                                <li>**งบประมาณ:** <span id="reviewBudget">... MYR</span></li>
+                                <li>**จำนวนทีมวิจัย:** <span id="reviewTeamCount">...</span> ท่าน</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="form-group" style="margin-top: 20px;">
+                            <label>การรับรอง:</label>
+                            <label style="font-weight: normal; display: flex; align-items: center;">
+                                <input type="checkbox" id="declaration" required style="width: auto; margin-right: 10px;">
+                                ข้าพเจ้าขอรับรองว่าข้อมูลทั้งหมดในข้อเสนอโครงการนี้เป็นความจริง
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" id="prevBtn" class="btn-prev" onclick="changeStep(-1)" disabled><i class="fas fa-arrow-left"></i> ย้อนกลับ</button>
+                        <button type="button" id="nextBtn" class="btn-next" onclick="changeStep(1)">ถัดไป <i class="fas fa-arrow-right"></i></button>
+                        <button type="submit" id="submitBtn" class="btn-submit" style="display: none;">
+                            <i class="fas fa-paper-plane"></i> ส่งโครงการเพื่ออนุมัติ
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </main>
+    </div>
+
+<script>
+    let currentStep = 1;
+    const totalSteps = 4;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        showStep(currentStep);
+    });
+
+    function showStep(step) {
+        // 1. Hide all pages
+        document.querySelectorAll('.form-page').forEach(page => {
+            page.classList.remove('active');
+        });
+
+        // 2. Show the current page
+        document.querySelector(`.form-page[data-step="${step}"]`).classList.add('active');
+
+        // 3. Update Stepper classes
+        document.querySelectorAll('.step').forEach((s, index) => {
+            s.classList.remove('active', 'done');
+            if (index + 1 < step) {
+                s.classList.add('done');
+            } else if (index + 1 === step) {
+                s.classList.add('active');
+            }
+        });
+
+        // 4. Update Navigation Buttons
+        document.getElementById('prevBtn').disabled = (step === 1);
+        
+        if (step === totalSteps) {
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'inline-block';
+            updateReviewData(); // Populate review data
+        } else {
+            document.getElementById('nextBtn').style.display = 'inline-block';
+            document.getElementById('submitBtn').style.display = 'none';
+        }
+
+        currentStep = step;
+    }
+
+    function validateStep(step) {
+        let valid = true;
+        const currentForm = document.querySelector(`.form-page[data-step="${step}"]`);
+        
+        // Simple check for required fields in the current step
+        currentForm.querySelectorAll('[required]').forEach(input => {
+            if (!input.value) {
+                valid = false;
+                input.style.borderColor = 'red';
+            } else {
+                input.style.borderColor = '#ddd';
+            }
+        });
+
+        if (!valid) {
+             alert('กรุณากรอกข้อมูลในช่องที่จำเป็นให้ครบถ้วน');
+        }
+        return valid;
+    }
+
+    function changeStep(n) {
+        if (n === 1 && !validateStep(currentStep)) {
+            return false;
+        }
+
+        const newStep = currentStep + n;
+        if (newStep >= 1 && newStep <= totalSteps) {
+            showStep(newStep);
+        }
+    }
+
+    function addTeamMember() {
+        const emailInput = document.getElementById('co_researcher_email');
+        const email = emailInput.value.trim();
+        
+        if (!email) {
+            alert('กรุณาป้อนอีเมลของผู้ร่วมวิจัย');
+            return;
+        }
+
+        // Simulate lookup (In a real system, this fetches user details from the DB)
+        const dummyLookup = {
+            "test@mtun.edu.my": { name: "Dr. Muhammad bin Ali", unit: "Pusat Pengajian Mekanikal (PPM)", role: "Co-Researcher" },
+            "std@mtun.edu.my": { name: "Mr. Ahmad Kamal", unit: "Student Researcher (PhD)", role: "Student" }
+        };
+
+        let member;
+        if (dummyLookup[email]) {
+            member = dummyLookup[email];
+        } else {
+            // Default simulated member if not found
+            member = { name: "New Researcher (" + email.split('@')[0] + ")", unit: "External Unit", role: "Co-Researcher" };
+        }
+
+        const teamList = document.getElementById('teamList');
+        const newRow = teamList.insertRow();
+        
+        newRow.innerHTML = `
+            <td>${member.name}</td>
+            <td>${member.unit}</td>
+            <td>${member.role}</td>
+            <td><button type="button" class="btn-remove-team" onclick="this.closest('tr').remove(); updateReviewData();"><i class="fas fa-times"></i></button></td>
+        `;
+        
+        emailInput.value = ''; // Clear input
+        updateReviewData();
+    }
+    
+    function updateReviewData() {
+        // Get data for final review page
+        document.getElementById('reviewTitle').textContent = document.getElementById('project_title_en').value || 'ยังไม่ได้ระบุ';
+        document.getElementById('reviewFund').textContent = document.getElementById('fund_source').options[document.getElementById('fund_source').selectedIndex].text || 'ยังไม่ได้ระบุ';
+        document.getElementById('reviewBudget').textContent = parseFloat(document.getElementById('total_budget').value).toLocaleString() || 'ยังไม่ได้ระบุ';
+        
+        // Count team members (subtract 1 if PI row is pre-existing, otherwise count all rows)
+        const teamRowCount = document.getElementById('teamList').rows.length;
+        document.getElementById('reviewTeamCount').textContent = teamRowCount;
+    }
+
+    function submitForm() {
+        if (document.getElementById('declaration').checked) {
+            // Perform final validation and API submission here
+            alert('โครงการถูกส่งไปยัง Dean เพื่อพิจารณาอนุมัติเรียบร้อยแล้ว!');
+            
+            // Redirect to the list of projects
+            window.location.href = "staff_dashboard.html"; 
+
+        } else {
+            alert('กรุณายืนยันการรับรองข้อมูลก่อนส่งโครงการ');
+        }
+    }
+</script>
+
+</body>
+</html>

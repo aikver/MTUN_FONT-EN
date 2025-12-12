@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTUN Admin: แก้ไขโครงการวิจัย</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code (Reusing Admin styles) */
+        :root {
+            --primary-color: #0d47a1; /* Dark Blue */
+            --secondary-color: #1976d2; /* Medium Blue */
+            --accent-color: #ffb300; /* Amber/Yellow */
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --text-dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* ------------------- Top Header ------------------- */
+        .top-header {
+            height: var(--header-height);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-title {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .user-info i {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        /* ------------------- Main Layout (Sidebar + Content) ------------------- */
+        .main-container {
+            display: flex;
+            height: calc(100vh - var(--header-height));
+        }
+
+        /* ------------------- Sidebar (Left Navigation) ------------------- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #2c3e50; /* Darker sidebar */
+            color: #ecf0f1;
+            padding-top: 20px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 0.95em;
+            border-left: 5px solid transparent;
+        }
+        
+        .sidebar a.active {
+            background-color: var(--secondary-color);
+            border-left-color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .sidebar a:hover:not(.active) {
+            background-color: #34495e;
+            color: white;
+        }
+        
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px; 
+        }
+
+        /* ------------------- Content Area ------------------- */
+        .content-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .content-header h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .back-button {
+            background: none;
+            border: 1px solid #ccc;
+            color: #555;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        
+        .back-button:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* ------------------- Form Styling ------------------- */
+        .form-container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .form-container h3 {
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+        
+        .form-container h3:first-of-type {
+            margin-top: 0;
+        }
+
+        .project-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px 25px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group-full {
+            grid-column: 1 / 3;
+        }
+        
+        .form-group-triple {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            grid-column: 1 / 3;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        input[type="text"], 
+        input[type="number"], 
+        input[type="date"], 
+        select,
+        textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            outline-color: var(--secondary-color);
+        }
+        
+        textarea {
+            resize: vertical;
+        }
+
+        /* Status Styling */
+        .current-status {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: white;
+            background-color: #2ecc71; /* Default Active */
+        }
+        
+        /* ------------------- Action Buttons ------------------- */
+        .form-actions {
+            grid-column: 1 / 3;
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        
+        .delete-button {
+            background-color: #e74c3c; /* Red */
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .delete-button:hover {
+            background-color: #c0392b;
+        }
+
+        .right-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .save-button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .save-button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .cancel-button {
+            background-color: #95a5a6; /* Gray */
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .cancel-button:hover {
+            background-color: #7f8c8d;
+        }
+        
+        /* ------------------- Responsive Design ------------------- */
+        @media (max-width: 900px) {
+            .project-form {
+                grid-template-columns: 1fr;
+            }
+            .form-group-full, .form-group-triple {
+                grid-column: 1 / 2;
+            }
+            .form-group-triple {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px; 
+            }
+            .sidebar span {
+                display: none; 
+            }
+            /* ... (Responsive styles for sidebar and actions as defined in previous files) ... */
+            .form-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .right-actions {
+                flex-direction: column;
+                gap: 10px;
+                margin-top: 15px;
+                width: 100%;
+            }
+            .delete-button, .save-button, .cancel-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-title">
+            <i class="fas fa-network-wired"></i> MTUN Admin Console
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-shield"></i>
+            <span>Admin, Central HQ</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <nav class="sidebar">
+            <a href="admin_dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+            
+            <a href="admin_users.html"><i class="fas fa-users-cog"></i> <span>จัดการผู้ใช้ (Users)</span></a>
+            <a href="admin_structure.html"><i class="fas fa-sitemap"></i> <span>โครงสร้าง ม. (Structure)</span></a>
+            <a href="admin_settings.html"><i class="fas fa-cogs"></i> <span>ตั้งค่าระบบ (Settings)</span></a>
+            
+            <hr style="border-color: #34495e; margin: 15px 20px;">
+            
+            <a href="admin_projects.html" class="active"><i class="fas fa-project-diagram"></i> <span>โครงการทั้งหมด</span></a>
+            <a href="#"><i class="fas fa-building"></i> <span>ข้อมูลบริษัทคู่ค้า</span></a>
+            <a href="#"><i class="fas fa-history"></i> <span>Audit Logs</span></a>
+            
+            <a href="login.html" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+        </nav>
+
+        <main class="content-area">
+            
+            <div class="content-header">
+                <h2><i class="fas fa-edit"></i> แก้ไขโครงการ: Smart Grid Optimization (MTUN-0012)</h2>
+                <a href="admin_projects.html" class="back-button">
+                    <i class="fas fa-arrow-left"></i> ย้อนกลับ
+                </a>
+            </div>
+
+            <div class="form-container">
+                
+                <form class="project-form">
+                    
+                    <h3><i class="fas fa-info-circle"></i> รายละเอียดโครงการ</h3>
+                    
+                    <div class="form-group form-group-full">
+                        <label for="project_title">ชื่อโครงการ:</label>
+                        <input type="text" id="project_title" name="project_title" value="Smart Grid Optimization using AI in Perlis" required>
+                    </div>
+
+                    <div class="form-group form-group-full">
+                        <label for="project_summary">บทสรุป/คำอธิบายโครงการ:</label>
+                        <textarea id="project_summary" name="project_summary" rows="4">โครงการวิจัยความร่วมมือด้านพลังงานและ AI เพื่อเพิ่มประสิทธิภาพการจัดการโครงข่ายไฟฟ้าอัจฉริยะในพื้นที่รัฐเปอร์ลิส</textarea>
+                    </div>
+                    
+                    <h3><i class="fas fa-users"></i> ผู้ประสานงานและหน่วยงาน</h3>
+
+                    <div class="form-group">
+                        <label for="lead_uni">มหาวิทยาลัยหลัก (Lead University):</label>
+                        <select id="lead_uni" name="lead_uni" required>
+                            <option value="UNIMAP" selected>UNIMAP - Universiti Malaysia Perlis</option>
+                            <option value="UTHM">UTHM - Universiti Tun Hussein Onn Malaysia</option>
+                            <option value="UTEM">UTeM - Universiti Teknikal Malaysia Melaka</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="coordinator_name">ผู้ประสานงานหลัก (Coordinator):</label>
+                        <input type="text" id="coordinator_name" name="coordinator_name" value="Dr. Hafiz bin Salleh" required>
+                    </div>
+                    
+                    <div class="form-group form-group-full">
+                        <label for="collaborators">มหาวิทยาลัย/หน่วยงานที่ร่วมมือ (Collaborators):</label>
+                        <textarea id="collaborators" name="collaborators" rows="2">UTHM, UTeM, Perlis Energy Board (PEB)</textarea>
+                    </div>
+
+                    <h3><i class="fas fa-hand-holding-usd"></i> งบประมาณและกำหนดการ</h3>
+                    
+                    <div class="form-group-triple">
+                        <div class="form-group">
+                            <label for="start_date">วันที่เริ่มต้น:</label>
+                            <input type="date" id="start_date" name="start_date" value="2024-05-10" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="end_date">วันที่สิ้นสุด:</label>
+                            <input type="date" id="end_date" name="end_date" value="2026-05-10">
+                        </div>
+                        <div class="form-group">
+                            <label for="budget">งบประมาณรวม (MYR):</label>
+                            <input type="number" id="budget" name="budget" value="150000" required>
+                        </div>
+                    </div>
+                    
+                    <h3><i class="fas fa-shield-alt"></i> การอนุมัติและสถานะ</h3>
+                    
+                    <div class="form-group">
+                        <label for="admin_status">สถานะโครงการ (โดย Admin):</label>
+                        <select id="admin_status" name="admin_status" required>
+                            <option value="Active" selected>Active (กำลังดำเนินงาน)</option>
+                            <option value="Pending">Pending (รอการอนุมัติ)</option>
+                            <option value="Completed">Completed (เสร็จสิ้น)</option>
+                            <option value="OnHold">On Hold (ระงับชั่วคราว)</option>
+                            <option value="Closed">Closed (ปิดโครงการ)</option>
+                        </select>
+                        <small style="color: #666; margin-top: 5px;">*สถานะปัจจุบัน: <span class="status-badge">Active</span></small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="approval_date">วันที่อนุมัติโดย Admin:</label>
+                        <input type="date" id="approval_date" name="approval_date" value="2024-05-01">
+                        <small style="color: #666; margin-top: 5px;">*Admin สามารถอนุมัติหรือเปลี่ยนสถานะได้โดยตรง</small>
+                    </div>
+                    
+
+                    <div class="form-actions">
+                        <button type="button" class="delete-button" onclick="confirmDelete()">
+                            <i class="fas fa-trash-alt"></i> ลบโครงการนี้
+                        </button>
+                        
+                        <div class="right-actions">
+                            <button type="button" class="cancel-button" onclick="window.location.href='admin_projects.html'">
+                                ยกเลิก
+                            </button>
+                            <button type="submit" class="save-button">
+                                <i class="fas fa-sync"></i> บันทึกการแก้ไข
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+        </main>
+    </div>
+    
+<script>
+    function confirmDelete() {
+        if (confirm("คุณแน่ใจหรือไม่ว่าต้องการลบโครงการ Smart Grid Optimization (MTUN-0012) นี้?")) {
+            alert("โครงการถูกลบแล้ว (จำลอง). กลับสู่หน้าโครงการทั้งหมด");
+            window.location.href='admin_projects.html';
+        }
+    }
+</script>
+
+</body>
+</html>

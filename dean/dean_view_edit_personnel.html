@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTUN Dean: ดู/แก้ไขข้อมูลบุคลากร</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code (Dean styles) */
+        :root {
+            --primary-color: #556b2f; /* Dark Olive Green for Dean/Faculty */
+            --secondary-color: #8fbc8f; /* Medium Sea Green */
+            --accent-color: #ffb300; /* Amber/Yellow */
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --text-dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* ------------------- Top Header ------------------- */
+        .top-header {
+            height: var(--header-height);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-title {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .user-info i {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        /* ------------------- Main Layout (Sidebar + Content) ------------------- */
+        .main-container {
+            display: flex;
+            height: calc(100vh - var(--header-height));
+        }
+
+        /* ------------------- Sidebar (Left Navigation) ------------------- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #384a20; /* Darker green */
+            color: #ecf0f1;
+            padding-top: 20px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 0.95em;
+            border-left: 5px solid transparent;
+        }
+        
+        .sidebar a.active {
+            background-color: var(--secondary-color);
+            border-left-color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .sidebar a:hover:not(.active) {
+            background-color: #4a5d30;
+            color: white;
+        }
+        
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px; 
+        }
+
+        /* ------------------- Content Area ------------------- */
+        .content-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .content-header h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .back-button {
+            background: none;
+            border: 1px solid #ccc;
+            color: #555;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        
+        .back-button:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* ------------------- Details/Form Styling ------------------- */
+        .personnel-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr; /* Details on left, Actions on right */
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .details-panel {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .action-panel {
+            background-color: #fcf8e3; /* Light yellow background */
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+            border-left: 5px solid var(--accent-color);
+        }
+        
+        .details-panel h3 {
+            color: var(--primary-color);
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .details-panel h3:first-of-type {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+            outline-color: var(--secondary-color);
+        }
+
+        .form-group input:disabled {
+            background-color: #f7f7f7;
+            color: #777;
+            border-style: dashed;
+        }
+
+        /* ------------------- Dean Action Panel ------------------- */
+        .action-panel h4 {
+            color: #d35400; /* Darker orange */
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .action-panel p {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .action-panel button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .save-button {
+            background-color: #3498db; /* Blue */
+            color: white;
+            margin-top: 20px;
+        }
+        
+        .save-button:hover {
+            background-color: #2980b9;
+        }
+        
+        .disable-button {
+            background-color: #e74c3c; /* Red */
+            color: white;
+        }
+        
+        .disable-button:hover {
+            background-color: #c0392b;
+        }
+        
+        .reset-role-button {
+            background-color: #f1c40f; /* Yellow */
+            color: #333;
+        }
+        
+        .reset-role-button:hover {
+            background-color: #f39c12;
+        }
+
+        /* ------------------- Responsive Design ------------------- */
+        @media (max-width: 900px) {
+            .personnel-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px; 
+            }
+            .sidebar span {
+                display: none; 
+            }
+            /* ... (Other responsive styles) ... */
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-title">
+            <i class="fas fa-microscope"></i> MTUN Dean Console
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-tie"></i>
+            <span>Dr. Aisha, Dean of FKE</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <nav class="sidebar">
+            <a href="dean_dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+            
+            <hr style="border-color: #4a5d30; margin: 15px 20px;">
+            
+            <a href="dean_projects.html"><i class="fas fa-project-diagram"></i> <span>โครงการในสังกัด</span></a>
+            <a href="dean_approve_users.html"><i class="fas fa-user-check"></i> <span>อนุมัติผู้ใช้ใหม่</span></a>
+            <a href="dean_manage_personnel.html" class="active"><i class="fas fa-users"></i> <span>จัดการบุคลากร</span></a>
+            
+            <hr style="border-color: #4a5d30; margin: 15px 20px;">
+            
+            <a href="dean_unit_info.html"><i class="fas fa-building"></i> <span>ข้อมูลคณะ/ภาค</span></a>
+            <a href="dean_personal_settings.html"><i class="fas fa-cog"></i> <span>ตั้งค่าส่วนตัว</span></a>
+            
+            <a href="login.html" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+        </nav>
+
+        <main class="content-area">
+            
+            <div class="content-header">
+                <h2><i class="fas fa-user-circle"></i> ข้อมูลบุคลากร: Dr. Laila binti Omar</h2>
+                <a href="dean_manage_personnel.html" class="back-button">
+                    <i class="fas fa-arrow-left"></i> ย้อนกลับไปรายการ
+                </a>
+            </div>
+
+            <form onsubmit="event.preventDefault(); alert('ข้อมูลถูกบันทึกเรียบร้อยแล้ว');">
+                <div class="personnel-container">
+                    
+                    <div class="details-panel">
+                        
+                        <h3><i class="fas fa-id-card"></i> ข้อมูลส่วนบุคคล (HR System)</h3>
+                        
+                        <div class="form-group">
+                            <label for="full_name">ชื่อ-นามสกุล</label>
+                            <input type="text" id="full_name" value="Dr. Laila binti Omar" disabled>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="university_id">รหัสบุคลากร</label>
+                            <input type="text" id="university_id" value="U01456" disabled>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">อีเมล (UNIMAP)</label>
+                            <input type="email" id="email" value="laila.omar@unimap.edu.my" disabled>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="hr_position">ตำแหน่ง (HR)</label>
+                            <input type="text" id="hr_position" value="Associate Professor" disabled>
+                        </div>
+
+                        <h3><i class="fas fa-graduation-cap"></i> ข้อมูลสังกัด</h3>
+                        
+                        <div class="form-group">
+                            <label for="faculty">คณะ/หน่วยงาน</label>
+                            <input type="text" id="faculty" value="Fakulti Kejuruteraan Elektrik (FKE)" disabled>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="department">ภาควิชา</label>
+                            <input type="text" id="department" value="Electronics" disabled>
+                        </div>
+
+                        <h3><i class="fas fa-project-diagram"></i> โครงการที่เกี่ยวข้อง</h3>
+                        <div class="form-group">
+                            <p style="font-size:0.9em; margin-top: -5px;">
+                                **โครงการที่รับผิดชอบหลัก:** FKE-0008: IoT for Biomedical Sensing (Completed)<br>
+                                **โครงการผู้ร่วมวิจัย:** FKE-0010: Advanced Microcontroller Design
+                            </p>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="action-panel">
+                        <h4><i class="fas fa-cog"></i> การจัดการบัญชี MTUN (โดย Dean)</h4>
+                        
+                        <div class="form-group">
+                            <label for="mtun_role">บทบาทในระบบ MTUN (แก้ไขได้)</label>
+                            <select id="mtun_role">
+                                <option value="Researcher" selected>Staff/Researcher</option>
+                                <option value="Technical Staff">Technical Staff</option>
+                                <option value="Unit Admin">Unit Administrator</option>
+                            </select>
+                            <p style="font-size:0.85em; color: #888; margin-top: 5px;">*Dean สามารถปรับบทบาทที่เกี่ยวข้องกับหน่วยงานได้</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="account_status">สถานะบัญชี</label>
+                            <select id="account_status">
+                                <option value="Active" selected>Active</option>
+                                <option value="Suspended">Suspended (ระงับชั่วคราว)</option>
+                                <option value="Disabled">Disabled (ปิดบัญชี)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="save-button">
+                            <i class="fas fa-save"></i> บันทึกการเปลี่ยนแปลง
+                        </button>
+                        
+                        <h4 style="margin-top: 30px; border-top: 1px dashed #ddd; padding-top: 15px;">การดำเนินการเร่งด่วน</h4>
+
+                        <button type="button" class="disable-button" onclick="alert('บัญชีของ Dr. Laila ถูกปิดการใช้งานแล้ว')">
+                            <i class="fas fa-user-slash"></i> ปิดการใช้งานบัญชี
+                        </button>
+                        
+                        <button type="button" class="reset-role-button" onclick="alert('ส่งคำขอรีเซ็ตบทบาท/รหัสผ่านไปที่ Admin ส่วนกลางแล้ว')">
+                            <i class="fas fa-sync"></i> ขอรีเซ็ตสิทธิ์ (Admin ส่วนกลาง)
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+        </main>
+    </div>
+
+</body>
+</html>

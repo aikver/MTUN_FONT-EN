@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTUN Dean: โครงการในสังกัด</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code (Dean styles) */
+        :root {
+            --primary-color: #556b2f; /* Dark Olive Green for Dean/Faculty */
+            --secondary-color: #8fbc8f; /* Medium Sea Green */
+            --accent-color: #ffb300; /* Amber/Yellow */
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --text-dark: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden; 
+        }
+
+        /* ------------------- Top Header ------------------- */
+        .top-header {
+            height: var(--header-height);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-title {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .user-info i {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        /* ------------------- Main Layout (Sidebar + Content) ------------------- */
+        .main-container {
+            display: flex;
+            height: calc(100vh - var(--header-height));
+        }
+
+        /* ------------------- Sidebar (Left Navigation) ------------------- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #384a20; /* Darker green */
+            color: #ecf0f1;
+            padding-top: 20px;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ecf0f1;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 0.95em;
+            border-left: 5px solid transparent;
+        }
+        
+        .sidebar a.active {
+            background-color: var(--secondary-color);
+            border-left-color: var(--accent-color);
+            font-weight: bold;
+        }
+        
+        .sidebar a:hover:not(.active) {
+            background-color: #4a5d30;
+            color: white;
+        }
+        
+        .sidebar i {
+            margin-right: 10px;
+            width: 20px; 
+        }
+
+        /* ------------------- Content Area ------------------- */
+        .content-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .content-header h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .action-button {
+            background-color: #2ecc71; /* Green for success/add */
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .action-button:hover {
+            background-color: #27ae60;
+        }
+
+        /* ------------------- Controls and Table ------------------- */
+        .control-bar {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 0;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .control-bar input[type="text"], 
+        .control-bar select {
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            outline-color: var(--secondary-color);
+            font-size: 0.95em;
+        }
+        
+        .search-input {
+            flex-grow: 1;
+            min-width: 200px;
+        }
+        
+        .data-table-container {
+            background-color: var(--card-bg);
+            padding: 0;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+        
+        .project-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .project-table th, 
+        .project-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .project-table th {
+            background-color: #eaf1f8; /* Light blue header */
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+        
+        .project-table tbody tr:hover {
+            background-color: #f5f5f5;
+            cursor: pointer;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: white;
+            white-space: nowrap;
+        }
+        
+        .status-badge.active { background-color: #2ecc71; } /* Green */
+        .status-badge.pending { background-color: #f39c12; } /* Orange */
+        .status-badge.completed { background-color: #3498db; } /* Blue */
+        .status-badge.rejected { background-color: #e74c3c; } /* Red */
+        .status-badge.approved { background-color: #0d47a1; } /* Dark Blue - Approved by Dean/Unit */
+
+        .action-link {
+            padding: 5px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        
+        .action-view {
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        
+        .action-view:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .action-approve {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .action-approve:hover {
+            background-color: #27ae60;
+        }
+        
+        /* ------------------- Responsive Design ------------------- */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px; 
+            }
+            .sidebar span {
+                display: none; 
+            }
+            .sidebar i {
+                margin: 0;
+            }
+            .sidebar a {
+                text-align: center;
+                padding: 15px 0;
+            }
+            .control-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-input {
+                min-width: unset;
+                width: 100%;
+            }
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .content-header h2 {
+                margin-bottom: 15px;
+            }
+            /* Force the table to not be horizontal scroll on small screens */
+            .project-table thead {
+                display: none;
+            }
+            .project-table tbody, .project-table tr, .project-table td {
+                display: block;
+                width: 100%;
+            }
+            .project-table tr {
+                margin-bottom: 10px;
+                border: 1px solid #ccc;
+                border-radius: 5px;
+                padding: 10px;
+            }
+            .project-table td {
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+                border: none;
+            }
+            .project-table td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 6px;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                text-align: left;
+                font-weight: bold;
+                color: var(--primary-color);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-title">
+            <i class="fas fa-microscope"></i> MTUN Dean Console
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-tie"></i>
+            <span>Dr. Aisha, Dean of FKE</span>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <nav class="sidebar">
+            <a href="dean_dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+            
+            <hr style="border-color: #4a5d30; margin: 15px 20px;">
+            
+            <a href="dean_projects.html" class="active"><i class="fas fa-project-diagram"></i> <span>โครงการในสังกัด</span></a>
+            <a href="dean_approve_users.html"><i class="fas fa-user-check"></i> <span>อนุมัติผู้ใช้ใหม่</span></a>
+            <a href="dean_manage_personnel.html"><i class="fas fa-users"></i> <span>จัดการบุคลากร</span></a>
+            
+            <hr style="border-color: #4a5d30; margin: 15px 20px;">
+            
+            <a href="dean_unit_info.html"><i class="fas fa-building"></i> <span>ข้อมูลคณะ/ภาค</span></a>
+            <a href="dean_personal_settings.html"><i class="fas fa-cog"></i> <span>ตั้งค่าส่วนตัว</span></a>
+            
+            <a href="login.html" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+        </nav>
+
+        <main class="content-area">
+            
+            <div class="content-header">
+                <h2><i class="fas fa-project-diagram"></i> โครงการวิจัยภายใต้ FKE, UNIMAP</h2>
+                <a href="#" class="action-button">
+                    <i class="fas fa-plus"></i> ลงทะเบียนโครงการใหม่
+                </a>
+            </div>
+
+            <div class="control-bar">
+                <input type="text" placeholder="ค้นหาด้วยชื่อโครงการ หรือผู้รับผิดชอบ..." class="search-input">
+                
+                <select>
+                    <option value="">กรองตามภาควิชา...</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Power">Power Engineering</option>
+                    <option value="Control">Control Systems</option>
+                </select>
+                
+                <select>
+                    <option value="">กรองตามสถานะ...</option>
+                    <option value="pending">Pending Dean Approval</option>
+                    <option value="active">Active</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+
+            <div class="data-table-container">
+                <table class="project-table">
+                    <thead>
+                        <tr>
+                            <th>Project ID</th>
+                            <th>ชื่อโครงการ</th>
+                            <th>ภาควิชา</th>
+                            <th>ผู้รับผิดชอบ</th>
+                            <th>สถานะ</th>
+                            <th>งบประมาณ (MYR)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-label="Project ID">FKE-0015</td>
+                            <td data-label="ชื่อโครงการ">AI-Driven System for Electrical Fault Prediction</td>
+                            <td data-label="ภาควิชา">Power Engineering</td>
+                            <td data-label="ผู้รับผิดชอบ">Dr. Hafiz</td>
+                            <td data-label="สถานะ"><span class="status-badge pending">รอ Dean อนุมัติ</span></td>
+                            <td data-label="งบประมาณ (MYR)">250,000</td>
+                            <td data-label="Actions">
+                                <a href="dean_view_project.html" class="action-link action-view" title="ดูรายละเอียด"><i class="fas fa-eye"></i> ดู</a>
+                                <a href="#" class="action-link action-approve" title="อนุมัติโครงการนี้"><i class="fas fa-check"></i> อนุมัติ</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="Project ID">FKE-0012</td>
+                            <td data-label="ชื่อโครงการ">Smart Grid Optimization using AI in Perlis</td>
+                            <td data-label="ภาควิชา">Power Engineering</td>
+                            <td data-label="ผู้รับผิดชอบ">Prof. Ahmad</td>
+                            <td data-label="สถานะ"><span class="status-badge active">Active</span></td>
+                            <td data-label="งบประมาณ (MYR)">150,000</td>
+                            <td data-label="Actions">
+                                <a href="dean_view_project.html" class="action-link action-view" title="ดูรายละเอียด"><i class="fas fa-eye"></i> ดู</a>
+                                <a href="#" class="action-link action-approve" title="อนุมัติโครงการนี้"><i class="fas fa-check"></i> อนุมัติ</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="Project ID">FKE-0008</td>
+                            <td data-label="ชื่อโครงการ">IoT for Biomedical Sensing</td>
+                            <td data-label="ภาควิชา">Electronics</td>
+                            <td data-label="ผู้รับผิดชอบ">Dr. Laila</td>
+                            <td data-label="สถานะ"><span class="status-badge completed">Completed</span></td>
+                            <td data-label="งบประมาณ (MYR)">90,000</td>
+                            <td data-label="Actions">
+                                <a href="dean_view_project.html" class="action-link action-view" title="ดูรายละเอียด"><i class="fas fa-eye"></i> ดู</a>
+                                <a href="#" class="action-link action-approve" title="อนุมัติโครงการนี้"><i class="fas fa-check"></i> อนุมัติ</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td data-label="Project ID">FKE-0014</td>
+                            <td data-label="ชื่อโครงการ">Robust Control Algorithms for Robotics</td>
+                            <td data-label="ภาควิชา">Control Systems</td>
+                            <td data-label="ผู้รับผิดชอบ">Assoc. Prof. Kumar</td>
+                            <td data-label="สถานะ"><span class="status-badge approved">Dean อนุมัติแล้ว</span></td>
+                            <td data-label="งบประมาณ (MYR)">120,000</td>
+                            <td data-label="Actions">
+                                <a href="#" class="action-link action-view" title="ดูรายละเอียด"><i class="fas fa-eye"></i> ดู</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTUN Shared Resources</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Code for Shared Resources Page */
+        :root {
+            --primary-color: #0d47a1; /* Dark Blue */
+            --secondary-color: #1976d2; /* Medium Blue */
+            --accent-color: #ffb300; /* Amber/Yellow */
+            --text-dark: #333;
+            --text-light: #fff;
+            --background-light: #f4f7f6;
+            --card-bg: #fff;
+            --border-color: #ddd;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            line-height: 1.6;
+            color: var(--text-dark);
+            background-color: var(--background-light);
+        }
+
+        /* ------------------- Header & Navigation (Reused) ------------------- */
+        .header {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 1em;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #bbdefb;
+        }
+
+        .login-btn {
+            background-color: var(--accent-color);
+            color: var(--text-dark);
+            padding: 8px 18px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* ------------------- Hero/Banner Section ------------------- */
+        .resources-hero {
+            background-color: var(--card-bg);
+            padding: 50px 5%;
+            text-align: center;
+            border-bottom: 3px solid #00bcd4; /* A light blue/cyan for resources */
+        }
+
+        .resources-hero h1 {
+            font-size: 2.2em;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .resources-hero p {
+            font-size: 1.1em;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .resources-search-bar {
+            max-width: 600px;
+            margin: 20px auto 0;
+            display: flex;
+            background-color: var(--background-light);
+            border-radius: 25px;
+            border: 1px solid #ccc;
+            padding: 10px 20px;
+        }
+
+        .resources-search-bar input {
+            flex-grow: 1;
+            border: none;
+            outline: none;
+            background-color: transparent;
+            font-size: 1em;
+            padding-left: 10px;
+        }
+
+        .resources-search-bar i {
+            color: #999;
+            font-size: 1.1em;
+        }
+
+
+        /* ------------------- Resources Listing ------------------- */
+        .listing-section {
+            padding: 60px 5%;
+        }
+        
+        .listing-section h2 {
+            font-size: 1.8em;
+            color: var(--text-dark);
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .resource-card {
+            background-color: var(--card-bg);
+            border-left: 5px solid #00bcd4;
+            margin-bottom: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: box-shadow 0.3s;
+        }
+        
+        .resource-card:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .resource-info h3 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 1.3em;
+        }
+        
+        .resource-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .resource-tags {
+            text-align: right;
+        }
+
+        .uni-tag-resource {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: var(--text-dark);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+        
+        .type-tag {
+             display: inline-block;
+            background-color: var(--secondary-color);
+            color: var(--text-light);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+        
+        .view-btn {
+            background-color: #00bcd4;
+            color: var(--text-light);
+            padding: 8px 15px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.9em;
+            margin-top: 10px;
+            display: inline-block;
+        }
+        
+        /* ------------------- Footer ------------------- */
+        .footer {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px 5%;
+            font-size: 0.85em;
+            text-align: center;
+        }
+
+        /* ------------------- Responsive Design ------------------- */
+        @media (max-width: 600px) {
+            .resource-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .resource-tags {
+                margin-top: 15px;
+                text-align: left;
+            }
+            .uni-tag-resource, .type-tag {
+                margin-left: 0;
+                margin-right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo">MTUN</a>
+        <nav class="nav-links">
+            <a href="staff_directory.html">Staff Directory</a>
+            <a href="facilities.html">Facilities</a>
+            <a href="about_mtun.html">About MTUN</a>
+            <a href="login.html" class="login-btn">LOGIN</a>
+        </nav>
+    </header>
+
+    <section class="resources-hero">
+        <h1>ทรัพยากรที่ใช้ร่วมกัน (Shared Resources)</h1>
+        <p>เข้าถึงรายการเครื่องมือ, ห้องปฏิบัติการ, และทรัพย์สินทางปัญญาที่เปิดให้ใช้งานร่วมกันในเครือข่าย MTUN</p>
+        
+        <div class="resources-search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="ค้นหาเครื่องมือ, ห้องแล็บ, หรือความเชี่ยวชาญเฉพาะ...">
+        </div>
+    </section>
+
+    <section class="listing-section">
+        <h2>รายการเครื่องมือและสิ่งอำนวยความสะดวกสำคัญ</h2>
+        
+        <div class="resource-card">
+            <div class="resource-info">
+                <h3>Scanning Electron Microscope (SEM)</h3>
+                <p>เครื่องมือวิเคราะห์พื้นผิวและโครงสร้างระดับจุลภาคที่มีความละเอียดสูง พร้อมระบบ EDX</p>
+            </div>
+            <div class="resource-tags">
+                <span class="uni-tag-resource">UNIMAP</span>
+                <span class="type-tag">Equipment</span>
+                <a href="#" class="view-btn"><i class="fas fa-eye"></i> ดูรายละเอียด</a>
+            </div>
+        </div>
+
+        <div class="resource-card">
+            <div class="resource-info">
+                <h3>Anechoic Chamber (ห้องไร้เสียงสะท้อน)</h3>
+                <p>ห้องสำหรับการทดสอบระบบเสียงและการวัดคลื่นแม่เหล็กไฟฟ้าสำหรับการวิจัยโทรคมนาคม</p>
+            </div>
+            <div class="resource-tags">
+                <span class="uni-tag-resource">UTHM</span>
+                <span class="type-tag">Laboratory</span>
+                <a href="#" class="view-btn"><i class="fas fa-eye"></i> ดูรายละเอียด</a>
+            </div>
+        </div>
+        
+        <div class="resource-card">
+            <div class="resource-info">
+                <h3>5-Axis CNC Machining Center</h3>
+                <p>เครื่องจักรกล CNC 5 แกนสำหรับการผลิตชิ้นส่วนต้นแบบที่มีความซับซ้อนและแม่นยำสูง</p>
+            </div>
+            <div class="resource-tags">
+                <span class="uni-tag-resource">UTEM</span>
+                <span class="type-tag">Equipment</span>
+                <a href="#" class="view-btn"><i class="fas fa-eye"></i> ดูรายละเอียด</a>
+            </div>
+        </div>
+        
+        <div class="resource-card">
+            <div class="resource-info">
+                <h3>High Performance Computing Cluster (HPC)</h3>
+                <p>ระบบคอมพิวเตอร์แบบคลัสเตอร์เพื่อรองรับการจำลองและประมวลผลทางวิทยาศาสตร์และวิศวกรรม</p>
+            </div>
+            <div class="resource-tags">
+                <span class="uni-tag-resource">UMPSA</span>
+                <span class="type-tag">IT Infrastructure</span>
+                <a href="#" class="view-btn"><i class="fas fa-eye"></i> ดูรายละเอียด</a>
+            </div>
+        </div>
+        
+        </section>
+
+    <footer class="footer">
+        Copyright MTUN Network • All Rights Reserved
+    </footer>
+
+</body>
+</html>
